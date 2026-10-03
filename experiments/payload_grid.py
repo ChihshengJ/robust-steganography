@@ -63,6 +63,10 @@ GRID_F = (8, 16, 24, 32)
 N_INPUTS = 40  # generated per cell; select keeps the first 30 shared ones
 N_KEEP = 30
 LITREVIEW_INDICES = "litreview_indices_min80.json"
+# Detection SG premises: ids 0-39 are the camera-ready ones (so recovery's
+# inputs are among them), 40+ new ones from five model families
+# (experiments.utils.detection_premises). Recovery SG keeps story_prompts.json.
+DETECTION_STORY_PROMPTS = "story_prompts_detection.json"
 
 # provider:model
 WRITERS = ("openai:gpt-6-sol", "openrouter:deepseek/deepseek-v4.1-flash")
@@ -138,6 +142,8 @@ def generate_cmd(cell: Cell, args) -> list[str]:
     ]  # fmt: skip
     if cell.system == "litreview":
         cmd += ["--litreview-indices", args.litreview_indices]
+    if cell.system == "story" and cell.track == "detection":
+        cmd += ["--story-prompts", args.detection_story_prompts]
     if cell.generator is not None:
         # Phase 1 runs a hosted G with reasoning off, as the pinned server does.
         provider, model = cell.generator
@@ -323,6 +329,7 @@ def main() -> None:
     parser.add_argument("--n-inputs", type=int, default=N_INPUTS)
     parser.add_argument("--n-keep", type=int, default=N_KEEP)
     parser.add_argument("--litreview-indices", default=LITREVIEW_INDICES)
+    parser.add_argument("--detection-story-prompts", default=DETECTION_STORY_PROMPTS)
     parser.add_argument("--parallel", type=int, default=6, help="Cells run at once (default 6).")
     parser.add_argument("--workers", type=int, default=8,
                         help="Threads inside a job (normal generation, attacks).")

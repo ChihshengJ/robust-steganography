@@ -673,6 +673,15 @@ def main():
         ),
     )
     parser.add_argument(
+        "--story-prompts",
+        default="story_prompts.json",
+        help=(
+            "Story premise list under prompts/ (default: the camera-ready one). "
+            "The detection track uses story_prompts_detection.json, whose ids "
+            "0-39 are the camera-ready ones (see detection_premises)."
+        ),
+    )
+    parser.add_argument(
         "--subdir",
         default="recovery_test",
         help=(
@@ -930,7 +939,7 @@ def main():
             generator_client = make_client(config["generator_provider"])
 
     if args.system in ("story", "all"):
-        with open(prompts_dir / "story_prompts.json") as f:
+        with open(prompts_dir / args.story_prompts) as f:
             prompts = json.load(f)["prompts"]
         if args.limit is not None:
             prompts = prompts[: args.limit]

@@ -33,7 +33,7 @@
 #         SYNTH_MODEL=deepseek/deepseek-v4.1-flash scripts/phase1_generate.sh
 #
 # Env knobs: SYSTEM (default all), CAPACITY, TRACK, SUBDIR, LITREVIEW_INDICES,
-# DATA_DIR, PYTHON.
+# STORY_PROMPTS, DATA_DIR, PYTHON.
 # Anything else is forwarded, e.g.:  scripts/phase1_generate.sh --limit 5 --dry-run
 source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 
@@ -43,6 +43,7 @@ args=(--system "$SYSTEM" --data-dir "$DATA_DIR")
 [ -n "${CAPACITY:-}" ] && args+=(--capacity "$CAPACITY")
 [ -n "${TRACK:-}" ] && args+=(--track "$TRACK")
 [ -n "${LITREVIEW_INDICES:-}" ] && args+=(--litreview-indices "$LITREVIEW_INDICES")
+[ -n "${STORY_PROMPTS:-}" ] && args+=(--story-prompts "$STORY_PROMPTS")
 # SUBDIR is honoured even when set to the empty string (selects top-level).
 [ -n "${SUBDIR+x}" ] && args+=(--subdir "$SUBDIR")
 [ -n "${SYNTH_MODEL:-}" ] && args+=(--synth-model "$SYNTH_MODEL")

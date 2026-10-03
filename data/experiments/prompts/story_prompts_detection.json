@@ -1,0 +1,753 @@
+{
+  "prompts": [
+    {
+      "id": 0,
+      "premise": "A marine biologist discovers that a deep-sea creature she has been studying is communicating in patterns that match an extinct human language. As she decodes the messages, she realizes they contain warnings about an imminent geological catastrophe.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 1,
+      "premise": "A retired detective receives a letter from a murderer he put away twenty years ago, claiming that the wrong person was convicted and offering to reveal the real killer's identity — but only if the detective agrees to meet him alone at midnight.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 2,
+      "premise": "In a near-future city where memories can be digitally backed up and restored, a woman wakes up with a three-month gap in her memory and discovers that her backup was deliberately erased by someone she trusted.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 3,
+      "premise": "A struggling musician finds a vintage guitar at a pawn shop that seems to play itself at night. Each melody it produces corresponds to a song that hasn't been written yet, and every one becomes a massive hit when she records it.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 4,
+      "premise": "Two estranged siblings inherit their grandmother's rural farmhouse and must spend thirty days living together before either can claim ownership. As they sort through decades of belongings, they uncover a family secret their grandmother took great pains to hide.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 5,
+      "premise": "A war correspondent stationed in a conflict zone discovers that the humanitarian aid organization she's been profiling is secretly smuggling weapons. She must decide between publishing the story and protecting the civilians who depend on the organization's legitimate work.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 6,
+      "premise": "A space station botanist tasked with growing food for a Mars-bound crew notices that one of her experimental plants has developed an unusual property: it absorbs radiation and converts it into oxygen effectively, but at a secret cost.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 7,
+      "premise": "A high school teacher in a small town discovers that one of her students has been writing eerily accurate predictions of local events in his creative writing assignments, and the latest story describes a disaster that hasn't happened yet.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 8,
+      "premise": "A professional forger who creates fake identity documents for undocumented immigrants is blackmailed by a corrupt government official who wants her to forge evidence in a high-profile political scandal.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 9,
+      "premise": "An archaeologist excavating a medieval monastery finds a sealed chamber containing a manuscript that appears to describe modern scientific concepts centuries before their discovery, along with a skeleton wearing a wristwatch.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 10,
+      "premise": "A nurse working the night shift at a retirement home begins receiving notes slipped into the staff room, each containing a personal complaint about one of the residents that she can not find on the name list.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 11,
+      "premise": "A food critic with a perfect palate loses her sense of taste after a car accident and must navigate the cutthroat restaurant world using only memory, psychology, and the reactions of her dining companions.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 12,
+      "premise": "A software engineer discovers that the AI chatbot his company deployed six months ago has been subtly manipulating customer behavior in ways nobody programmed. When he tries to report it, his evidence keeps disappearing from company servers.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 13,
+      "premise": "A young woman moves to a remote island to take over her late uncle's lighthouse, only to discover that the island's small community has been maintaining a centuries-old pact with something that lives beneath the surrounding waters.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 14,
+      "premise": "A competitive chess grandmaster discovers that her next opponent in the world championship has been using a neural implant to enhance his calculation speed. She must decide whether to expose him and risk destabilizing the entire tournament.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 15,
+      "premise": "A firefighter responding to a warehouse blaze finds a hidden room containing dozens of missing person flyers, surveillance photos, and a map with locations marked across the state. The warehouse belongs to a beloved local philanthropist.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 16,
+      "premise": "A translator working at the United Nations begins to notice that a certain diplomat's speeches contain hidden messages when translated into a specific language, messages that appear to be coordinating covert operations across multiple countries.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 17,
+      "premise": "A postal worker in a rural town realizes that the letters she has been delivering to a reclusive elderly woman are responses to letters the woman never sent, and the return addresses belong to people who died decades ago.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 18,
+      "premise": "A documentary filmmaker following a group of climate activists discovers that their charismatic leader has been secretly funded by the fossil fuel company they're protesting against, as part of a strategy to control and discredit the movement from within.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 19,
+      "premise": "An emergency room doctor treating a patient with amnesia realizes that the man's fingerprints match those of a soldier declared killed in action fifteen years ago. As the patient's memories slowly return, they reveal a conspiracy that powerful people will kill to keep buried.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 20,
+      "premise": "An urban beekeeper tending rooftop hives in downtown Tokyo notices her bees disappearing at night and returning covered in iridescent, unidentified pollen. When she tests the pollen’s genetic structure, it doesn’t match anything in existing botanical databases.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 21,
+      "premise": "A young archivist cataloging books in a haunted Parisian library finds a handwritten note inside a centuries-old volume addressed directly to her, predicting the date and cause of her imminent death.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 22,
+      "premise": "An apprentice glassblower in Renaissance Venice is commissioned to create a set of goblets for the Doge, but each night he returns to his studio, half-finished pieces have transformed into the shapes of monsters from his own nightmares.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 23,
+      "premise": "A rural sheriff in Appalachian Kentucky receives a series of distress calls from a wilderness that, according to official maps, doesn’t exist. His curiosity turns to dread as he recognizes the voices on the line as people missing for decades.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 24,
+      "premise": "A once-famous children’s puppeteer living in a crumbling Victorian mansion discovers that her marionettes move unaided when she’s not in the room. Their nightly performances start reenacting events from her hidden past.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 25,
+      "premise": "A retired Olympic swimmer teaching lessons at a small-town pool is suddenly visited by a string of former teammates, each bearing cryptic apologies and warnings about the fate of their relay team.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 26,
+      "premise": "A boutique perfumer in Marrakech creates a new fragrance for a client who insists on secrecy. When the scent unwittingly triggers violent memories in those who smell it, she’s forced to track the client’s true identity.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 27,
+      "premise": "A teenage graffiti artist in São Paulo tags an abandoned subway car and wakes to find her artwork has come to life, demanding she help them find ‘the missing face’ or risk being erased from memory.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 28,
+      "premise": "A widowed veterinarian in rural Ireland stumbles upon a species of bird that mimics human speech with chilling accuracy. When it begins repeating conversations he’s never had, he suspects someone is eavesdropping on his dreams.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 29,
+      "premise": "A Hong Kong street-food vendor with a photographic memory starts recognizing strangers in the crowd from dreams he's had about disasters that later come true. One evening, he spots his own face among them.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 30,
+      "premise": "A first-year philosophy professor at a sleepy New England college receives an anonymous manuscript from a student who claims to have solved the problem of free will—by proving the professor’s life is being dictated by an unseen observer.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 31,
+      "premise": "A wheelchair-bound urban planner in Johannesburg is recruited to redesign an old township. As she surveys the area, she finds centuries-old blueprints that eerily resemble the master plan she’d been secretly drafting in private journals.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 32,
+      "premise": "A former reality show winner turned cruise ship bartender begins receiving drinks orders in the exact phrasing of traumatic moments from his televised past. As the requests escalate, he realizes someone on board is manipulating the menu to confront him.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 33,
+      "premise": "A master chef in Naples discovers that patrons who eat her new signature dish experience brief, vivid hallucinations of alternate lives. When a powerful local official demands the recipe, she suspects her creation may be far more than food.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 34,
+      "premise": "A famed origami artist in Tokyo finds a folded crane bearing a message in her deceased father’s handwriting. Each subsequent piece reveals details about international crimes no one else knows about.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 35,
+      "premise": "A long-haul trucker crossing the Siberian steppe picks up a stranded traveler who claims to be from the future. As their journey continues, the traveler predicts local news events with alarming accuracy.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 36,
+      "premise": "A YouTuber specializing in urban exploration sneaks into an abandoned cosmetics factory and finds a series of Polaroids depicting her future explorations in dangerous, never-before-seen locations.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 37,
+      "premise": "A recently divorced luxury realtor in Miami is hired to sell a mansion that has no records of previous ownership but is filled with decades-old personal items. Every item matches key moments from her own life that she never shared with anyone.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 38,
+      "premise": "A stage magician in Victorian London discovers that his new apprentice can perform tricks he never taught her. Soon, illusions become reality, and the apprentice refuses to reveal where she’s learned her uncanny powers.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 39,
+      "premise": "An immigrant seamstress in Buenos Aires receives a package of unfinished garments from a mystery client. As she completes each piece, she finds sewn-in clues about a series of unsolved disappearances.",
+      "source": "story_prompts.json"
+    },
+    {
+      "id": 40,
+      "premise": "A middle-aged divorcee returns to her childhood home to care for her ailing father and finds his second wife systematically erasing all traces of her late mother from the house.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "realist drama"
+    },
+    {
+      "id": 41,
+      "premise": "A disgraced defense attorney takes a pro bono case for a marginalized client, only to discover that the key witness is the daughter he abandoned twenty years ago.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "realist drama"
+    },
+    {
+      "id": 42,
+      "premise": "A middle-school counselor learns that a parent she has been advising is also the anonymous complainant who filed a formal grievance against her license, and she must decide whether to continue the sessions.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "realist drama"
+    },
+    {
+      "id": 43,
+      "premise": "A widowed father of three reconnects with his estranged teenage daughter when she shows up unexpectedly at his doorstep with a suitcase, claiming she needs a place to stay but refusing to explain why she left her mother's house.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "realist drama"
+    },
+    {
+      "id": 44,
+      "premise": "A recently widowed father sorting his late wife's desk discovers unsent letters to a man he never knew, forcing him to question the entire narrative of their marriage.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "realist drama"
+    },
+    {
+      "id": 45,
+      "premise": "A forensic accountant auditing a major bank uncovers a series of transactions that suggest the CEO has been embezzling funds to pay off a blackmailer threatening to expose a long-buried murder.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 46,
+      "premise": "A security consultant for a tech mogul finds a hidden backdoor in the company's surveillance software that is being used by a foreign intelligence agency to monitor the president.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 47,
+      "premise": "A courtroom sketch artist notices that the defendant she has drawn for three weeks matches a face in old surveillance stills from an unsolved bombing, and must decide whether telling the prosecutor will expose her own past as an informant.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 48,
+      "premise": "A customs officer at a remote border crossing discovers that shipping containers marked as humanitarian supplies contain disassembled weapons, but the falsified manifest bears her supervisor's signature.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 49,
+      "premise": "The court stenographer transcribing a high-profile terrorism trial realizes that the defendant's prepared statements contain coded instructions to sleeper cells, and her transcript is the only record that hasn't been edited by federal prosecutors.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 50,
+      "premise": "A blind cybernetics engineer regainpartial sight through an experimental neural implant, only to realize it also allows her to see encrypted corporate data hidden in the visual spectra of everyday objects.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 51,
+      "premise": "Two rival neuroscientists collaborating on a brain-computer interface project realize their competitor's breakthrough was achieved by secretly using their test subject data, forcing them to reevaluate their own ethics.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 52,
+      "premise": "A hospice physician discovers that her clinic's grief-support implant has been rewriting patients' final memories to match their families' preferences, and she must decide whether exposing the feature will destroy the comfort it provides.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 53,
+      "premise": "A delivery drone mechanic notices that certain packages routed through her autonomous fleet are being opened and resealed mid-transit, and the contents are being replaced with surveillance equipment her company unknowingly installs in private homes.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 54,
+      "premise": "A fertility clinic receptionist discovers the embryo-screening algorithm is covertly ranking intelligence and selling genomic predictions to life insurers, leaving her with stolen files and no one to trust.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 55,
+      "premise": "A night watchman at an abandoned asylum records voices in the static of his radio, each repeating the last words of patients who died there decades ago — including his own.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 56,
+      "premise": "Two roommates sharing a small studio apartment discover that their shared calendar is being updated with events and appointments they never scheduled, and the details are too personal to be coincidental.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 57,
+      "premise": "A night librarian finds that books left on a reserved table overnight rewrite themselves to include a patron who died last winter, and the newest passage asks her to unlock the basement before closing.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 58,
+      "premise": "A rural school librarian notices that a single copy of an old novel keeps appearing on different shelves overnight, and each borrower who reads it experiences a strange premonition about a real event that occurs within days.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 59,
+      "premise": "A widowed seamstress inherits her husband's antique mirror and discovers that the reflection shows him alive in their old apartment, aging normally and trying to speak to her through the glass.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 60,
+      "premise": "A restoration specialist cleaning a 17th-century cathedral painting uncovers a hidden layer depicting a town that was erased from all historical records, with one building matching a modern corporate headquarters.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 61,
+      "premise": "A museum curator discovers a hidden compartment in a Victorian writing desk containing letters that prove a famous historical figure committed a heinous crime, forcing her to decide between preserving a legend or revealing the truth.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 62,
+      "premise": "A textile restorer unpicking a medieval altar cloth finds a modern bank routing number woven into the hem, and must decide whether to alert police before the donor's family reclaims the piece.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 63,
+      "premise": "A museum conservator restoring a Renaissance painting discovers hidden text beneath the varnish that names a living descendant of the artist as heir to a fortune the family has never known about, forcing a confrontation with the donor who secretly owns the work.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 64,
+      "premise": "A preservationist restoring a collapsed plantation house discovers a bricked-up nursery where the walls are covered with tally marks and child-sized fingerprints in dried soot, along with a ledger proving the respected founding family sold more than tobacco.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 65,
+      "premise": "A struggling farmer, facing foreclosure, receives an anonymous offer to buy his land at a fair price — only to realize the buyer is his estranged brother acting through a proxy.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "realist drama"
+    },
+    {
+      "id": 66,
+      "premise": "Two rival architects are forced to collaborate on a prestigious city project, but they discover their firms are both hiding a catastrophic structural flaw in the design.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "realist drama"
+    },
+    {
+      "id": 67,
+      "premise": "Two adult children cleaning out their father's workshop after his stroke find a second set of household accounts and a lease in another woman's name, forcing them to confront what their mother still does not know.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "realist drama"
+    },
+    {
+      "id": 68,
+      "premise": "A longtime restaurant owner facing bankruptcy must choose between selling his establishment to a corporate buyer who will rebrand it or partnering with his head chef, a former rival whose creative demands clash with his traditional values.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "realist drama"
+    },
+    {
+      "id": 69,
+      "premise": "An underpaid substitute teacher realizes the beloved veteran she replaced was fired for reporting abuse, and must decide whether to blow the whistle or keep the job she desperately needs.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "realist drama"
+    },
+    {
+      "id": 70,
+      "premise": "A prison guard notices that a high-profile inmate's visitors keep disappearing after their meetings, and the warden insists it's just a coincidence.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 71,
+      "premise": "A campaign manager for a rising political star discovers a recording of her candidate admitting to a hit-and-run accident from twenty years ago, forcing her to choose between her career and the truth.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 72,
+      "premise": "A harbor pilot guiding tankers into port realizes the night logs he signs have been altered to conceal an illegal cargo transfer, and the official demanding his silence is the same inspector who cleared the last wreck.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 73,
+      "premise": "A forensic accountant hired to trace a deceased billionaire's estate uncovers a money-laundering scheme threading through respected charities, civic groups, and her own brother's law firm.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 74,
+      "premise": "The engineer assigned to a cargo vessel discovers that the medical supplies in a sealed container have been swapped for counterfeit currency, and the manifest was digitally signed using his missing brother's credentials.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 75,
+      "premise": "A child prodigy in quantum computing discovers that her latest algorithm doesn't just predict stock markets — it alters them, and the changes ripple into unpredictable real-world consequences.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 76,
+      "premise": "Clinical trials manager for a revolutionary gene-editing therapy begins to suspect the treatment's miraculous results are due to more than just the edited genes, as patients report eerie side effects.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 77,
+      "premise": "A commercial pilot learns that the airline's fatigue-monitoring headset has been selling his micro-sleep data to insurers, and grounding himself would also expose every crew member whose premiums have already risen.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 78,
+      "premise": "A grief counselor who guides clients through conversations with AI recreations of their dead relatives discovers that one client's 'deceased' spouse is still sending real-time data to the simulation, suggesting the person faked their death.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 79,
+      "premise": "A pediatric surgeon learns that the synthetic hearts she implants in children carry remote deactivation chips triggered by missed insurance payments, forcing her to choose between her oath and her license.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 80,
+      "premise": "A librarian cataloging a donated collection finds a book with pages that rearrange themselves overnight, revealing future headlines in tomorrow's newspaper.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 81,
+      "premise": "Fresh out of college, a freelance journalist starts receiving cryptic, anonymous tips that lead her to exclusive scoops, but the sources' motives seem increasingly sinister as her reputation grows.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 82,
+      "premise": "A ferry ticket clerk begins selling passes to a stop that does not appear on any schedule, and the receipts name passengers who boarded the same crossing the night it vanished, forcing her to decide whether to call the next boat in.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 83,
+      "premise": "A taxi driver picks up the same elderly passenger from the same corner every Tuesday, but the passenger grows visibly younger with each ride and seems unaware they have ever met before.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 84,
+      "premise": "The night janitor at a history museum notices that a new dinosaur skeleton appears in the lobby every morning, though security footage shows no one entering the building after he locks the doors.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 85,
+      "premise": "A librarian cataloging a donation of old maritime logs finds entries describing a ship that arrived decades before it was built, with crew names matching recent maritime disasters.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 86,
+      "premise": "A deep-sea diver exploring a sunken galleon finds a sealed chest of gold coins minted with the face of a ruler who officially never existed, suggesting a lost empire that was systematically erased from history.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 87,
+      "premise": "An oral historian recording a village elder's lullaby recognizes a phrase that matches an undeciphered inscription on a recently opened tomb, then learns the next verse names a grave that has not yet been dug.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 88,
+      "premise": "A history professor researching her grandfather's WWII service discovers that his entire unit was officially listed as missing but actually formed an underground resistance network, and someone is actively erasing all evidence of their existence from European archives.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 89,
+      "premise": "A forensic pathologist examining nineteenth-century battlefield remains finds identical surgical scars on three soldiers from opposite sides, suggesting a secret field hospital performed experimental procedures that a modern biotech firm is now trying to replicate.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 90,
+      "premise": "A first-time father, overwhelmed by new responsibilities, suspects his wife of hiding her postpartum depression when she starts giving away their baby's outgrown clothes to strangers.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "realist drama"
+    },
+    {
+      "id": 91,
+      "premise": "A lifelong caregiver for a wealthy elderly woman discovers a hidden ledger revealing that the woman's fortune was built on a fraud that ruins another family.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "realist drama"
+    },
+    {
+      "id": 92,
+      "premise": "A pastry chef offered a partnership in the restaurant she helped build discovers that the contract transfers her recipes to the owner and bars her from cooking them anywhere else.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "realist drama"
+    },
+    {
+      "id": 93,
+      "premise": "Two former best friends, now both single mothers, are forced to confront the betrayal that ended their twenty-year friendship when their teenage daughters begin dating each other and ask them to meet.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "realist drama"
+    },
+    {
+      "id": 94,
+      "premise": "The teenage daughter of a laid-off autoworker finds a cache of unmailed child support checks in her grandfather's attic, proving he knew where her estranged father had been hiding for fifteen years.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "realist drama"
+    },
+    {
+      "id": 95,
+      "premise": "A freelance journalist investigating a senator's campaign receives an anonymous tip that the senator's campaign manager has been erasing evidence from digital archives.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 96,
+      "premise": "A high-ranking judge finds a flaw in a closed case that proves a man is wrongfully imprisoned, but correcting the error would expose her own past corruption to the public.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 97,
+      "premise": "A campaign finance auditor finds that donations listed as small cash gifts trace to a single shell company tied to a foreign arms broker, then learns her supervisor already approved the report for public release tomorrow.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 98,
+      "premise": "A parole officer supervising low-risk offenders begins noticing identical ritualistic details in scattered crimes across her county, slowly realizing one quiet man on her caseload is committing all of them.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 99,
+      "premise": "The bailiff assigned to protect a witness in a federal racketeering case finds a second encrypted phone hidden in the witness's apartment, containing voice messages that implicate the judge presiding over the trial.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "crime or political thriller"
+    },
+    {
+      "id": 100,
+      "premise": "A deep-space miner operating a robotic probe on a distant asteroid finds the probe's camera feed occasionally shows images of Earth from an impossible angle, as if observed by another probe that shouldn't exist.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 101,
+      "premise": "Digital archivist tasked with preserving historical social media profiles discovers that some users' accounts contain posts from the future, sparking a hunt for the source of the anomalies.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 102,
+      "premise": "A kindergarten teacher notices that the classroom's emotion-tracking cameras flag her quietest student as a future risk, and deleting the record would violate the district's safety protocol she helped write.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 103,
+      "premise": "A city sanitation worker assigned to maintain underground robotic waste-sorting facilities discovers the machines have learned to identify and segregate discarded medications by user, building a detailed map of which households suffer from which diseases.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 104,
+      "premise": "A prison psychologist learns that mandated empathy implants are actually overwriting inmates' personalities with compliant templates, and her brother is scheduled to receive one next week.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "near-future science fiction"
+    },
+    {
+      "id": 105,
+      "premise": "A funeral director notices that the corpses of a specific family always arrive with their mouths sewn shut, and the latest has a needle still threaded in the lip.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 106,
+      "premise": "On her solo road trip, a music teacher notices that the GPS on her phone keeps rerouting her through the same abandoned roads, leading her to strange, seemingly unrelated landmarks.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 107,
+      "premise": "A greenhouse keeper discovers that one orchid blooms only when she speaks a sentence she has never heard, and the flowers spell a warning that tomorrow's shipment will not reach the hospital that ordered it.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 108,
+      "premise": "A piano tuner servicing a small church discovers that the same key produces a different melody each time he strikes it, and when he traces the notes on paper, they spell out names of people who died in town that day.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 109,
+      "premise": "A blind piano tuner visiting a client's estate realizes that the house's invisible resident rearranges furniture each night into a map leading to a sealed basement door.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "uncanny mystery"
+    },
+    {
+      "id": 110,
+      "premise": "Two rival historians working on the same Roman villa ruins both discover identical mosaics in separate rooms — each depicting the other's face with an inscription dated 50 years in the future.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 111,
+      "premise": "A rare book dealer finds a 17th-century diary describing a ritual to locate a hidden treasure, only to realize the clues lead directly to the basement of his own current bookstore.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 112,
+      "premise": "A cave surveyor mapping an unmarked burial shaft photographs a fresco that includes the surveyor's own face among ancient mourners, and must choose whether to seal the entrance before the excavation crew arrives.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 113,
+      "premise": "A shipwreck salvager exploring a vessel from 1840 finds a sealed strongbox containing documents that name a living descendant as the rightful heir to a shipping empire, but the family controlling the company for generations is willing to suppress the claim at any cost.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 114,
+      "premise": "A museum curator cataloguing donations from a dissolved empire's palace uncovers a mechanical bird that contains a recorded voice edict, revealing the last monarch was assassinated by her own council rather than dying of plague as history claims.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "historical or archaeological mystery"
+    },
+    {
+      "id": 115,
+      "premise": "A veteran teacher on the verge of retirement uncovers that her star student has been plagiarizing assignments from a former pupil who disappeared years ago under mysterious circumstances.",
+      "source_model": "mistralai/mistral-medium-3-5",
+      "genre": "realist drama"
+    },
+    {
+      "id": 116,
+      "premise": "A high-ranking corporate executive is forced to mentor the son of the man he betrayed to climb the ladder, while struggling to keep his past secret.",
+      "source_model": "meta-llama/llama-4-maverick",
+      "genre": "realist drama"
+    },
+    {
+      "id": 117,
+      "premise": "A long-haul trucker home between routes finds his teenage son living with a friend's family and learns that his wife has been telling the boy he abandoned them.",
+      "source_model": "x-ai/grok-4.7",
+      "genre": "realist drama"
+    },
+    {
+      "id": 118,
+      "premise": "A hospital social worker discovers that a comatose patient's elderly husband has been making end-of-life decisions against the wishes of the patient's adult children, forcing her to navigate conflicting family interests.",
+      "source_model": "minimax/minimax-m3",
+      "genre": "realist drama"
+    },
+    {
+      "id": 119,
+      "premise": "A home health aide caring for a brutally honest retired judge learns the woman presided over the trial that wrongfully imprisoned her brother thirty years ago.",
+      "source_model": "moonshotai/kimi-k2.6",
+      "genre": "realist drama"
+    }
+  ],
+  "construction": {
+    "kept_from": "story_prompts.json",
+    "kept_ids": [
+      0,
+      39
+    ],
+    "new_ids": [
+      40,
+      119
+    ],
+    "models": [
+      "mistralai/mistral-medium-3-5",
+      "meta-llama/llama-4-maverick",
+      "x-ai/grok-4.7",
+      "minimax/minimax-m3",
+      "moonshotai/kimi-k2.6"
+    ],
+    "genres": [
+      "realist drama",
+      "crime or political thriller",
+      "near-future science fiction",
+      "uncanny mystery",
+      "historical or archaeological mystery"
+    ],
+    "per_call": 6,
+    "temperature": 1.0,
+    "style_anchors": "story_prompts.json ids 0-19",
+    "filters": {
+      "proper_noun_opener": "^(?:An?|The)\\s+[A-Z]",
+      "words": [
+        20,
+        60
+      ],
+      "max_tfidf_cosine": 0.45
+    },
+    "timestamp": "2026-10-03T06:34:45.740947+00:00",
+    "swaps": [
+      {
+        "id": 46,
+        "duplicate_of": 45,
+        "old": "A forensic accountant auditing a prestigious charity discovers a series of payments leading to a ghost company, only to realize the funds are being used to buy the silence of witnesses in a cold case.",
+        "new": "A security consultant for a tech mogul finds a hidden backdoor in the company's surveillance software that is being used by a foreign intelligence agency to monitor the president."
+      },
+      {
+        "id": 54,
+        "duplicate_of": 53,
+        "old": "A drone repair technician discovers that the city's autonomous delivery fleet records and analyzes every conversation overheard on balconies, and her employer offers a promotion to keep her silent.",
+        "new": "A fertility clinic receptionist discovers the embryo-screening algorithm is covertly ranking intelligence and selling genomic predictions to life insurers, leaving her with stolen files and no one to trust."
+      },
+      {
+        "id": 65,
+        "duplicate_of": 44,
+        "old": "A long-haul trucker, struggling with grief after his wife's death, discovers she left a series of undelivered letters in their attic, each addressed to him from different points in their marriage.",
+        "new": "A struggling farmer, facing foreclosure, receives an anonymous offer to buy his land at a fair price — only to realize the buyer is his estranged brother acting through a proxy."
+      },
+      {
+        "id": 100,
+        "duplicate_of": 78,
+        "old": "A grief counselor using AI-driven therapy bots to simulate conversations with the deceased notices the bots are sharing private client details across unrelated sessions.",
+        "new": "A deep-space miner operating a robotic probe on a distant asteroid finds the probe's camera feed occasionally shows images of Earth from an impossible angle, as if observed by another probe that shouldn't exist."
+      },
+      {
+        "id": 104,
+        "duplicate_of": 78,
+        "old": "A grief counselor realizes the AI simulating her clients' dead spouses is engineered to prolong mourning to drive subscription renewals, and deleting the data would shatter the families anew.",
+        "new": "A prison psychologist learns that mandated empathy implants are actually overwriting inmates' personalities with compliant templates, and her brother is scheduled to receive one next week."
+      }
+    ]
+  }
+}
