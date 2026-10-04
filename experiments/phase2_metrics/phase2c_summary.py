@@ -6,8 +6,8 @@ the trained detectors), then reads every detector's out-of-fold predictions
 (``{detector}_{system}_predictions.jsonl``) and writes one summary per system
 with each detector's metrics per split (the leave-one-configuration-out axes
 by default), pooled, per F, per test configuration and per (configuration, F):
-accuracy and AUC with bootstrap CIs over inputs, and within-pair C2ST
-p-values (``stegoanalysis_common.score_metrics``).
+accuracy, AUC and paired accuracy with bootstrap CIs over inputs, and
+within-pair C2ST / sign-flip p-values (``stegoanalysis_common.score_metrics``).
 
 Usage:
     python -m experiments.phase2_metrics.phase2c_summary --systems story,litreview
@@ -27,14 +27,14 @@ from sklearn.preprocessing import StandardScaler
 from experiments.phase2_metrics.phase2b_perplexity import perplexity_path
 from experiments.utils.io import read_jsonl
 from experiments.utils.stegoanalysis_common import (
-    DEFAULT_SPLIT,
     RANDOM_SEED,
-    SPLITS,
     add_common_args,
+    add_split_arg,
     load_detection_set,
     prediction_rows,
     predictions_path,
     seed_everything,
+    split_folds,
     stegoanalysis_dir,
     summarize_predictions,
     write_jsonl,
@@ -47,7 +47,7 @@ PPL_DETECTOR = "perplexity_logreg"
 
 
 def run_perplexity_only(
-    items: list[dict], nll: dict[str, float], split: str
+    items: list[dict], nll: dict[str, float], splits: list[str]
 ) -> list[dict]:
     """Held-out P(stego) of a logistic regression on mean NLL (log PPL)."""
     have = [it for it in items if it["uid"] in nll]
@@ -60,7 +60,7 @@ def run_perplexity_only(
     X = np.array([[nll[it["uid"]]] for it in have])
     y = np.array([it["label"] for it in have])
     rows: list[dict] = []
-    for fold in SPLITS[split](have):
+    for fold in split_folds(have, splits):
         scaler = StandardScaler().fit(X[fold["train"]])
         clf = LogisticRegression(max_iter=1000, random_state=RANDOM_SEED)
         clf.fit(scaler.transform(X[fold["train"]]), y[fold["train"]])
@@ -74,7 +74,7 @@ def main() -> None:
         description="Phase 2c — Summary: aggregate all stegoanalysis signals"
     )
     add_common_args(parser)
-    parser.add_argument("--split", choices=sorted(SPLITS), default=DEFAULT_SPLIT)
+    add_split_arg(parser)
     parser.add_argument(
         "--ppl-model",
         default="gpt2-large",
@@ -122,11 +122,12 @@ def main() -> None:
             for split, block in m.items():
                 p = block["pooled"]
                 log.info(
-                    "  %s [%s]: acc %.3f, AUC %s (n=%d)",
+                    "  %s [%s]: acc %.3f, AUC %s, paired %s (n=%d)",
                     d,
                     split,
                     p["accuracy"],
                     f"{p['auc']:.3f}" if p["auc"] is not None else "n/a",
+                    f"{p['paired_accuracy']:.3f}" if "paired_accuracy" in p else "n/a",
                     p["n"],
                 )
 

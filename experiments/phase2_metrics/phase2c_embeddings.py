@@ -3,7 +3,8 @@
 Embeds each (task input x, text) of the detection set with OpenAI
 ``text-embedding-3-large`` (or, optionally, Qwen3-Embedding-8B served by
 llama.cpp), then trains a 2-layer MLP on the leave-one-configuration-out
-split by default (``stegoanalysis_common.loco_folds``), or ``--split matched``.
+split and the matched split (``stegoanalysis_common.loco_folds``,
+``matched_folds``; ``--split`` picks).
 Early stopping uses a validation split of the training configurations, grouped
 by input.
 
@@ -37,15 +38,15 @@ from tqdm.auto import tqdm
 
 from experiments.utils.stegoanalysis_common import (
     DEFAULT_EMBEDDER_INSTRUCTION,
-    DEFAULT_SPLIT,
     RANDOM_SEED,
-    SPLITS,
     add_common_args,
+    add_split_arg,
     inner_validation,
     load_detection_set,
     prediction_rows,
     predictions_path,
     seed_everything,
+    split_folds,
     stegoanalysis_dir,
     summarize_predictions,
     with_input,
@@ -295,8 +296,8 @@ def _train_mlp_fold(
     return model
 
 
-def mlp_predictions(items: list[dict], X: np.ndarray, split: str, detector: str) -> list[dict]:
-    """Held-out P(stego) of an MLP per fold of the split."""
+def mlp_predictions(items: list[dict], X: np.ndarray, splits: list[str], detector: str) -> list[dict]:
+    """Held-out P(stego) of an MLP per fold of the splits."""
     device = "cpu"
     if torch.cuda.is_available():
         device = "cuda"
@@ -305,7 +306,7 @@ def mlp_predictions(items: list[dict], X: np.ndarray, split: str, detector: str)
     y = np.array([it["label"] for it in items])
 
     rows: list[dict] = []
-    for fold in SPLITS[split](items):
+    for fold in split_folds(items, splits):
         fit, val = inner_validation(items, fold["train"], seed=RANDOM_SEED + fold["fold"])
         scaler = StandardScaler().fit(X[fit])
         model = _train_mlp_fold(
@@ -347,7 +348,7 @@ def main() -> None:
         default=["openai"],
         help=f"Comma-separated model keys: {', '.join(EMBEDDING_MODELS)} (default openai).",
     )
-    parser.add_argument("--split", choices=sorted(SPLITS), default=DEFAULT_SPLIT)
+    add_split_arg(parser)
     parser.add_argument(
         "--llamacpp-base-url",
         default="http://127.0.0.1:11435/v1",

@@ -56,15 +56,23 @@ class PerplexityScorer:
         begin = 0
         while scored_until < n:
             end = min(begin + budget, n)
-            window = torch.tensor(
-                [prefix_ids + text_ids[begin:end]], device=self.device
-            )
+            ids = prefix_ids + text_ids[begin:end]
+            # On MPS every new input shape keeps a compiled graph and its
+            # buffers, so windows of ever-different lengths exhaust memory
+            # after ~600 texts. Right padding to one fixed length avoids it
+            # and changes no logit at the real positions (causal attention).
+            pad = self.max_length - len(ids) if self.device == "mps" else 0
+            window = torch.tensor([ids + [self.tokenizer.eos_token_id] * pad], device=self.device)
             logits = self.model(window).logits[0]
             # Text index k sits at window position p = len(prefix) + k - begin
             # and is predicted by the logits at p - 1.
             first = len(prefix_ids) + scored_until - begin
             last = len(prefix_ids) + end - begin
-            total_nll += loss_fct(logits[first - 1 : last - 1], window[0, first:last]).item()
+            # Scored targets at their logit positions; the rest ignored, so the
+            # loss input keeps the window's shape too.
+            targets = torch.full_like(window[0], -100)
+            targets[first - 1 : last - 1] = window[0, first:last]
+            total_nll += loss_fct(logits, targets).item()
             scored_until = end
             begin += stride
 

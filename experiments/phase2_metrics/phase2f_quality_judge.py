@@ -60,7 +60,8 @@ log = logging.getLogger(__name__)
 
 # Judges from families that wrote no text (writers: GPT-6, DeepSeek; G: Qwen3.5,
 # Gemma 4 — G proposes plot details but writes no text). All on OpenRouter.
-JUDGES = ("qwen/qwen3.7-max", "moonshotai/kimi-k3", "z-ai/glm-5.3")
+# Kimi K3 dropped for budget (REVISION_PLAN_ARR_OCT.md §7).
+JUDGES = ("qwen/qwen3.7-max", "z-ai/glm-5.3")
 
 # Room for a judge's (hidden) reasoning before its JSON answer.
 MAX_TOKENS = 8000
@@ -357,7 +358,8 @@ def summarize(system: str, records_by_judge: dict[str, list[dict]]) -> dict:
             "fleiss_kappa": fleiss_kappa(ratings),
             "mean_pairwise_agreement": float(np.mean(pairwise)) if pairwise else None,
         }
-        # Majority vote across judges; no majority counts as a tie.
+        # Majority vote across judges; no majority counts as a tie (with two
+        # judges: a pair counts only where both agree).
         panel = {}
         for pid, row in zip(common, ratings):
             top = max(OUTCOMES, key=row.count)

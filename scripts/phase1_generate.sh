@@ -18,8 +18,11 @@
 #   * Payload-grid cells (ARR revision): TRACK=detection|recovery writes the
 #     cell under phase1_texts/{track}/, since detection and recovery texts are
 #     generated separately. LitReview's grid inputs are LITREVIEW_INDICES=
-#     litreview_indices_min80.json. Generate ~40 inputs (--limit 40), then pick
-#     the shared 30 with experiments.phase1_generation.select_inputs:
+#     litreview_indices_min80.json; detection SG premises are STORY_PROMPTS=
+#     story_prompts_detection.json. Generate 40 inputs for recovery (--limit 40)
+#     and 110 for detection (--limit 110), then pick the shared 30 / 100 with
+#     experiments.phase1_generation.select_inputs (scripts/payload_grid.sh runs
+#     all of this per cell):
 #         SYSTEM=litreview CAPACITY=16 TRACK=recovery SYNTH_PROVIDER=openrouter \
 #             SYNTH_MODEL=deepseek/deepseek-v4.1-flash \
 #             LITREVIEW_INDICES=litreview_indices_min80.json \
