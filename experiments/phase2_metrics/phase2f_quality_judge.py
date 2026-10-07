@@ -58,10 +58,16 @@ from experiments.utils.system_factory import make_openrouter_client
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
 
-# Judges from families that wrote no text (writers: GPT-6, DeepSeek; G: Qwen3.5,
-# Gemma 4 — G proposes plot details but writes no text). All on OpenRouter.
-# Kimi K3 dropped for budget (REVISION_PLAN_ARR_OCT.md §7).
-JUDGES = ("qwen/qwen3.7-max", "z-ai/glm-5.3")
+# Judges from families that wrote no text (writers: GPT-6, DeepSeek, Grok; G:
+# Qwen3.5, Gemma 4 — G proposes plot details but writes no text). All on
+# OpenRouter. Kimi K3 dropped for budget (REVISION_PLAN_ARR_OCT.md §7);
+# Mistral Medium 3.5 replaced GLM-5.3 on 10-04, whose hidden reasoning ran to
+# the 8000-token cap and made it the most expensive call in the grid.
+JUDGES = ("qwen/qwen3.7-max", "mistralai/mistral-medium-3-5")
+
+# The payloads judged: the smallest and the largest (the quality trend over F
+# is read from its ends, at half the cost of the whole grid).
+FRAMES = (8, 32)
 
 # Room for a judge's (hidden) reasoning before its JSON answer.
 MAX_TOKENS = 8000
@@ -153,10 +159,14 @@ def parse_verdicts(system: str, response: str) -> dict[str, str]:
 # ---------------------------------------------------------------------------
 
 
-def load_pairs(data_dir: Path, system: str, patterns, max_per_cell: int | None):
-    """(stego item, normal item) per (cell, input)."""
+def load_pairs(
+    data_dir: Path, system: str, patterns, max_per_cell: int | None, frames=FRAMES
+):
+    """(stego item, normal item) per (cell, input), in cells at ``frames``."""
     by_key: dict[tuple, dict[int, dict]] = defaultdict(dict)
     for it in load_detection_set(data_dir, system, patterns):
+        if it["F"] not in frames:
+            continue
         by_key[(it["cell"], it["prompt_idx"])][it["label"]] = it
     pairs = [(v[1], v[0]) for _, v in sorted(by_key.items()) if 0 in v and 1 in v]
     if max_per_cell is not None:
@@ -393,6 +403,12 @@ def main() -> None:
         default=None,
         help="Judge only the first N inputs of each cell. Default: all.",
     )
+    parser.add_argument(
+        "--frames",
+        type=lambda s: tuple(int(x) for x in s.split(",")),
+        default=FRAMES,
+        help=f"Payloads F to judge (default: {','.join(map(str, FRAMES))}).",
+    )
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument(
         "--dry-run", action="store_true", help="Print the call count and one prompt."
@@ -407,7 +423,7 @@ def main() -> None:
     client = None if (args.dry_run or args.summary_only) else make_openrouter_client()
 
     for system in args.systems:
-        pairs = load_pairs(args.data_dir, system, args.dirs, args.max_pairs_per_cell)
+        pairs = load_pairs(args.data_dir, system, args.dirs, args.max_pairs_per_cell, args.frames)
         if not pairs:
             log.warning("[%s] no detection pairs found — skipping", system)
             continue

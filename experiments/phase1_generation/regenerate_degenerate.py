@@ -1,10 +1,14 @@
 """Resample stegotexts whose writer output degenerated (ARR October revision).
 
 A few writer outputs end in thousands of tokens of loops (run-together words,
-counting, word lists). A stegotext is degenerate when it is
+counting, word lists), and a few stop mid-sentence (the provider ends the
+response early; ``llm`` retries only empty ones). A stegotext is degenerate
+when it
 
-    * more than LENGTH_FACTOR x its cell's median length in words, or
-    * contains a run of more than MAX_RUN characters without whitespace.
+    * is more than LENGTH_FACTOR x its cell's median length in words,
+    * contains a run of more than MAX_RUN characters without whitespace, or
+    * does not end a sentence: its last character, past closing quotes,
+      brackets and markdown emphasis, is not one of SENTENCE_END.
 
 The rule is applied to every stegotext of every cell (both tracks), so no text
 is picked by hand. A degenerate stegotext is regenerated with only the writer
@@ -61,6 +65,8 @@ log = logging.getLogger(__name__)
 LENGTH_FACTOR = 3.0
 MAX_RUN = 100
 MAX_ATTEMPTS = 3
+SENTENCE_END = ".!?…"
+CLOSERS = "\"'”’)]}*_`"
 
 
 def degenerate_reason(text: str, cell_median: float) -> str | None:
@@ -70,6 +76,9 @@ def degenerate_reason(text: str, cell_median: float) -> str | None:
     run = max((len(m) for m in re.findall(r"\S+", text)), default=0)
     if run > MAX_RUN:
         return f"{run}-character run without whitespace"
+    end = text.rstrip().rstrip(CLOSERS + " \t\n")
+    if not end or end[-1] not in SENTENCE_END:
+        return f"ends mid-sentence: {text.rstrip()[-30:]!r}"
     return None
 
 
@@ -95,7 +104,8 @@ def build_system(system: str, record: dict):
     kwargs = config_system_kwargs(system, config, stored.get("generator_extra_body"))
     client = kwargs["synth_client"]
     if system == "litreview":
-        built = make_litreview(client, **kwargs)
+        key = record["system_state"].get("key", "default")
+        built = make_litreview(client, key=key, **kwargs)
     else:
         built = make_story(
             client,
@@ -109,9 +119,9 @@ def build_system(system: str, record: dict):
     # The writer's reasoning setting must be the one the record was written
     # with, not today's default.
     built.synth_extra_body = stored["synth_extra_body"]
-    if built.generation_config() | {"generator_base_url": None} != stored | {
-        "generator_base_url": None
-    }:
+    # Keys a record predates (fields added to the config later) are not compared.
+    current = built.generation_config()
+    if any(current.get(k) != v for k, v in stored.items() if k != "generator_base_url"):
         raise SystemExit(f"{record['id']}: rebuilt configuration differs from the stored one")
     return built
 
@@ -138,6 +148,7 @@ def regenerate(system: str, record: dict, cell_median: float) -> tuple[dict, int
                 else {
                     "error_encoded_length": built._error_encoded_length,
                     "corpus_idx": record["system_state"]["corpus_idx"],
+                    **({"key": built.key} if "key" in record["system_state"] else {}),
                 }
             )
             new = make_text_record(

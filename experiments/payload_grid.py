@@ -76,9 +76,9 @@ LITREVIEW_INDICES = "litreview_indices_min80.json"
 DETECTION_STORY_PROMPTS = "story_prompts_detection.json"
 
 # provider:model
-WRITERS = ("openai:gpt-6-sol", "openrouter:deepseek/deepseek-v4.1-flash")
+WRITERS = ("openai:gpt-6-sol", "deepseek:deepseek-flash", "openrouter:x-ai/grok-4.7")
 DETECTION_GENERATORS = ("openrouter:qwen/qwen3.5-9b", "openrouter:google/gemma-4-31b-it")
-RECOVERY_WRITER = "openrouter:deepseek/deepseek-v4.1-flash"
+RECOVERY_WRITER = "deepseek:deepseek-flash"
 RECOVERY_GENERATOR = "local"  # the pinned server: LOCAL_BASE_URL serving LOCAL_MODEL
 
 STAGES = ("generate", "select", "gcache", "gverify", "normal", "attack", "decode", "analyze")

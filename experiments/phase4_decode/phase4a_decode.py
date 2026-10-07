@@ -21,8 +21,8 @@ any attack exists (see run_g_cache); ``--g-cache-verify`` regenerates it in
 another server session and logs agreement to ``{system}_g_verify.jsonl``.
 
 The semantic systems decode with an LLM (``--decoder-model`` on
-``--decoder-provider``, default DeepSeek V4.1 Flash on OpenRouter, reasoning
-on); each record names it. A decoded file holds one decoder only: resuming it
+``--decoder-provider``, default GPT-6-sol on OpenAI, reasoning off, temperature
+0; DeepSeek V4.1 Flash on OpenRouter before 10-05); each record names it. A decoded file holds one decoder only: resuming it
 with another is refused.
 
 Output schema:
@@ -45,8 +45,8 @@ Output schema:
       "num_bit_errors": 1,
       "error": null,
       "g_matches_encode": null,
-      "decoder_model": "deepseek/deepseek-v4.1-flash",
-      "decoder_provider": "openrouter"
+      "decoder_model": "gpt-6-sol",
+      "decoder_provider": "openai"
     }
 
 Resumable: ids already present in the output JSONL are skipped on resume.

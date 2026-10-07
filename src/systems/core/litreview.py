@@ -332,9 +332,14 @@ class LitReviewSystem(StegSystem):
         }
 
     def _generate_review(self, paper: dict, selected_refs: list[dict]) -> str:
+        # Listed by year, as prepare_references lists a whole bibliography:
+        # in keyrank order the writer cites the references in a pseudo-random
+        # order, which a detector reads. Decoding sorts by keyrank itself.
         refs_formatted = "\n".join(
             f"  - {r['author_text']} ({r['year']}). {r['ref_title']}"
-            for r in selected_refs
+            for r in sorted(
+                selected_refs, key=lambda r: (r["year"], r["author_last_name"].lower())
+            )
         )
 
         return llm(

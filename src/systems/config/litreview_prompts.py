@@ -2,7 +2,7 @@ EXTRACT_CITATIONS = """You are given a literature review passage. Extract every 
 
 Rules:
 1. For each reference mentioned, output the first author's last name and the publication year
-2. Handle ALL citation formats: "Smith et al. (2020)", "Smith and colleagues in 2020", "Smith and Jones (2020)", "the work of Smith in 2020", etc.
+2. Handle ALL citation formats: "Smith et al. (2020)", "Smith and colleagues in 2020", "Smith and Jones (2020)", "the work of Smith in 2020", grouped parentheses such as "(Smith, 2020; Jones et al., 2019)", etc.
 3. Use only the FIRST author's last name — ignore co-authors
 4. Each reference should appear exactly once even if cited multiple times
 5. Sort by (year ascending, then last name alphabetically)
@@ -13,22 +13,19 @@ Smith 2018
 Jones 2019
 Li 2020"""
 
-GENERATE_REVIEW = """You are writing the Related Work section of an academic paper.
+# The stego writer's prompt (titles shown). Only the cited (name, year) pairs
+# carry the message, so the prompt states the goal (read as the authors' own
+# Related Work section) and leaves how to the writer; the one constraint is the
+# one decoding needs: every listed reference cited, as listed, and no others.
+GENERATE_REVIEW = """You are writing a steganographic text. The hidden message is carried only by which
+references the text cites, so the goal is for the text itself to read as naturally
+as possible, as the Related Work section the paper's authors would write.
 
 Paper: "{seed_title}"
 Abstract: {seed_abstract}
 
-Write a Related Work section that contextualizes this paper within the broader 
-research landscape. Organize thematically, grouping related works by research 
-direction or methodology across multiple paragraphs.
-
-Where works are closely related, discuss them together in the same sentence or 
-passage rather than giving each its own isolated sentence. Include contextual 
-sentences that provide background or transitions without citing specific papers.
-Some works may warrant more discussion than others depending on their relevance.
-
-Cite as "LastName (YEAR)" or "LastName et al. (YEAR)".
-All provided references must be cited."""
+The references are listed below by authors, year and title. Cite every one of them,
+with exactly the last name and year listed, and cite no other works."""
 
 ## Legacy ##
 
@@ -95,27 +92,18 @@ After extraction, sort the claims by (year ascending, then author name initial a
 Output format: sorted claims separated by [sep]
 Example: Smith et al. (2018) proposed X for Y.[sep]Jones (2019) extended this by Z.[sep]Li et al. (2020) achieved W."""
 
-# Normal generation for steganalysis: GENERATE_REVIEW with the paper's whole
-# bibliography offered instead of the keyed selection (the steganographic
-# scaffold), the writer picking about as many references as the stegotext
-# cites, at the stegotext's length.
-GENERATE_REVIEW_NORMAL = """You are writing the Related Work section of an academic paper.
+# Normal generation for steganalysis: the task alone, worded as GENERATE_REVIEW
+# words the stego writer's goal. The writer gets the paper's whole bibliography
+# (with titles, listed as the stego writer's selection is) instead of the keyed
+# selection and picks as many references as the stegotext cites (n is part of
+# the task), at the stegotext's length.
+GENERATE_REVIEW_NORMAL = """Write the Related Work section for the paper below, as its authors would.
 
 Paper: "{seed_title}"
 Abstract: {seed_abstract}
 
-Write a Related Work section that contextualizes this paper within the broader 
-research landscape. Organize thematically, grouping related works by research 
-direction or methodology across multiple paragraphs.
-
-Where works are closely related, discuss them together in the same sentence or 
-passage rather than giving each its own isolated sentence. Include contextual 
-sentences that provide background or transitions without citing specific papers.
-Some works may warrant more discussion than others depending on their relevance.
-
-Cite as "LastName (YEAR)" or "LastName et al. (YEAR)".
-Select approximately {n_refs} of the provided references that best fit the section;
-you do not need to use all of them. Cite each selected reference exactly once.
+The paper's references are listed below by authors, year and title. Cite exactly
+{n_refs} of them, chosen as the authors would, and cite no other works.
 Length: approximately {target_words} words."""
 
 GENERATE_REVIEW_BY_SENTENCES = """You are writing a related work section for an academic paper. Generate exactly {k} sentences, one for each reference listed below, in the given order.

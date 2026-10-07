@@ -24,6 +24,7 @@ Usage:
 import argparse
 import json
 import logging
+import secrets
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -38,12 +39,12 @@ from experiments.utils.io import (
 )
 from experiments.utils.system_factory import (
     PROVIDERS,
+    default_sampling_only,
     make_client,
     make_clients,
     make_discop,
     make_litreview,
     make_story,
-    default_sampling_only,
     no_reasoning_body,
     writer_extra_body,
 )
@@ -280,8 +281,20 @@ def generate_litreview(
     synthesizer configuration.
     """
     stego_path = _stego_path(output_dir, "litreview")
-    system = make_litreview(client, **(system_kwargs or {}))
     records_map = load_records_map(stego_path)
+    # One fresh key per cell (output directory), kept in every record's
+    # system_state for decoding. With one fixed key, the same paper cites the
+    # same references in every cell, which a trained detector memorises
+    # across cells. A resumed cell keeps its key; cells written before
+    # per-cell keys have none in their records and used "default".
+    keys = {
+        (r.get("system_state") or {}).get("key", "default")
+        for r in records_map.values()
+    }
+    if len(keys) > 1:
+        raise SystemExit(f"{stego_path}: records with different keys {sorted(keys)}")
+    key = keys.pop() if keys else secrets.token_hex(16)
+    system = make_litreview(client, key=key, **(system_kwargs or {}))
     completed = set(records_map)
     _check_resume_config(records_map, system.generation_config())
 
@@ -336,6 +349,7 @@ def generate_litreview(
             system_state={
                 "error_encoded_length": system._error_encoded_length,
                 "corpus_idx": corpus_idx,
+                "key": key,
             },
             metadata=system._last_metadata,
         )

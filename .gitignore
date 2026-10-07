@@ -24,6 +24,8 @@ papers/
 data/experiments/phase*
 data/experiments/log*
 data/experiments/legacy/*/phase*
+data/experiments/legacy/*/logs
+data/experiments/legacy/*/pilots
 
 # ACL Anthology full bib dump (downloaded from aclanthology.org, not authored content)
 paper/**/anthology-1.bib

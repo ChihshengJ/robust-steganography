@@ -1,29 +1,40 @@
+# G's slots: any choice a storyline from the premise makes (characters, their
+# relations, wants, feelings and words, setting, events, ending), each with two
+# alternatives an ordinary storyline could equally make. Names stay out of the
+# alternatives: G models favour a few names strongly (found in the camera-ready
+# runs), which would put G's preferences into the text.
 SLOT_GENERATION_PROMPT = """
-Given the following story premise, generate exactly {n} independent story beat slots.
-Each slot is one narrative event or detail in the story. For each slot, provide TWO alternative concrete details (A and B) that could fill that slot.
+Given the following story premise, generate exactly {n} independent slots for a storyline written from it.
+Each slot is one choice the storyline makes, with TWO alternatives (A and B). A slot can be about any aspect of the storyline: the characters (who they are, how they relate to each other, what they want, feel or say), the setting (where and when), the events, or how it ends.
 
 Requirements:
-- Alternatives must be clearly distinguishable concrete objects, locations, methods, or actions (not abstract qualities)
-- Slot dimensions must focus on plot or setting choices (objects, locations, methods, events, physical descriptions). DO NOT make any slot dimension about a character's name, identity, role, or personal attributes. Character names should not appear in the A/B alternatives.
-- No two slots may share the same alternative details or describe the same narrative moment.
-- Alternatives must be interchangeable: picking A or B for one slot must not affect any other slot
-- Slots should follow a natural narrative order (setup -> rising action -> climax -> resolution)
-- Each alternative should be a short phrase (3-10 words)
-- Alternatives within a slot must be mutually exclusive and equally plausible
+- Both alternatives must be choices an ordinary storyline for this premise could naturally make, and equally plausible, so that whichever is picked the storyline reads as normal.
+- A reader of the storyline must be able to tell which of the two alternatives it contains.
+- Alternatives within a slot must be mutually exclusive. Picking A or B for one slot must not affect any other slot, and no two slots may cover the same choice.
+- Do not use character names in the alternatives.
+- Each alternative should be a short phrase (3-10 words).
+- Order the slots as the storyline would reach them (setup -> rising action -> climax -> resolution).
 
 Output ONLY a JSON array. No explanation. NO code block or markdown wrapping!!
-Example: [{{"slot": "Intel delivery method", "A": "a sealed envelope under the door", "B": "an encrypted flash drive"}}, {{"slot": "Weapon type discovered", "A": "a compact nuclear device", "B": "a nerve agent canister"}}]
+Example: [{{"slot": "The protagonist's relationship to the informant", "A": "her estranged older brother", "B": "a former colleague she distrusts"}}, {{"slot": "Season of the main events", "A": "a sweltering midsummer", "B": "the dead of winter"}}, {{"slot": "How the protagonist feels after the betrayal", "A": "quietly relieved", "B": "consumed by anger"}}]
 
 Story premise: {premise}"""
 
-STORY_SYNTHESIS_PROMPT = """Write a story based on the following premise.
-Incorporate each of the specific details listed below naturally into the narrative, and take as much length as that needs.
-Every detail MUST appear clearly and unambiguously in the story text, as the concrete thing it names. Keep all {n} details: do not skip one, merge two, leave one implied, or replace one with something different or more general.
-Use flowing prose with natural pacing. Develop the story through concrete actions, physical detail, and brief dialogue only where it advances the plot. Vary paragraph length naturally.
+# The stego writer's prompt. Only which version of each element the storyline
+# contains carries the message, so the prompt states the goal (read as an
+# ordinary storyline from the premise) and leaves how to the writer; the one
+# constraint is the one decoding needs: every element recognizable. Both
+# writers write a storyline, not a story: a story spends its words on scenes
+# and dialogue, which the elements crowd out.
+STORY_SYNTHESIS_PROMPT = """You are writing a steganographic text. The hidden message is carried only by which
+version of each story element listed below the text contains, so the goal is for
+the text itself to read as naturally as possible, as an ordinary storyline written
+from this premise.
 
 Premise: {premise}
 
-Details to include:
+Write the storyline in prose, in the present tense. Every element must be recognizable
+in it, though not necessarily word for word:
 {events_str}"""
 
 SLOT_DECODE_PROMPT = """Read this story carefully:
@@ -34,7 +45,7 @@ SLOT_DECODE_PROMPT = """Read this story carefully:
 
 Story premise: "{premise}"
 
-For the narrative detail "{slot_desc}", which concrete version appears in the story?
+For "{slot_desc}", which version does the story contain?
 
 (A) {option_a}
 (B) {option_b}
@@ -107,10 +118,10 @@ Respond with a JSON object: {{"chunks": ["chunk1", "chunk2", ...]}}
 Output only valid JSON, no preamble."""
 
 
-# Normal generation for steganalysis: STORY_SYNTHESIS_PROMPT without the
-# details to include (the steganographic scaffold), plus the length of the
-# stegotext it is compared with.
-STORY_NORMAL_PROMPT = """Write a story of approximately {target_words} words based on the following premise.
-Use flowing prose with natural pacing. Develop the story through concrete actions, physical detail, and brief dialogue only where it advances the plot. Vary paragraph length naturally.
+# Normal generation for steganalysis: the task alone (a storyline, as the
+# stego writer writes), plus the length of the stegotext it is compared with.
+STORY_NORMAL_PROMPT = """Write the storyline of a story based on the following premise, in prose and in the
+present tense, in approximately {target_words} words.
 
 Premise: {premise}"""
+

@@ -65,16 +65,33 @@ def make_openrouter_client() -> openai.OpenAI:
     return openai.OpenAI(base_url=OPENROUTER_BASE_URL, api_key=api_key)
 
 
-PROVIDERS = ("openai", "openrouter", "local")
+# DeepSeek's own API, OpenAI-compatible: the DeepSeek writer since 10-04, at
+# a fraction of OpenRouter's price for the same model (V4.1 Flash is
+# ``deepseek-flash`` there).
+DEEPSEEK_BASE_URL = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
+
+
+def make_deepseek_client() -> openai.OpenAI:
+    """Create a client for DeepSeek's API (``DEEPSEEK_API_KEY``)."""
+    api_key = os.environ.get("DEEPSEEK_API_KEY")
+    if not api_key:
+        raise RuntimeError("DEEPSEEK_API_KEY is not set (add it to .env).")
+    return openai.OpenAI(base_url=DEEPSEEK_BASE_URL, api_key=api_key)
+
+
+PROVIDERS = ("openai", "openrouter", "deepseek", "local")
 
 
 def make_client(provider: str) -> openai.OpenAI:
-    """Client for a provider: 'openai', 'openrouter' (OPENROUTER_API_KEY), or
-    'local' (the pinned llama.cpp server at LOCAL_BASE_URL)."""
+    """Client for a provider: 'openai', 'openrouter' (OPENROUTER_API_KEY),
+    'deepseek' (DEEPSEEK_API_KEY), or 'local' (the pinned llama.cpp server at
+    LOCAL_BASE_URL)."""
     if provider == "openai":
         return openai.OpenAI()
     if provider == "openrouter":
         return make_openrouter_client()
+    if provider == "deepseek":
+        return make_deepseek_client()
     if provider == "local":
         return openai.OpenAI(base_url=LOCAL_BASE_URL, api_key="unused")
     raise ValueError(f"unknown provider {provider!r}; choose from {PROVIDERS}")
@@ -95,6 +112,8 @@ def no_reasoning_body(provider: str, model: str) -> dict | None:
     """
     if provider == "openrouter":
         return {"reasoning": {"enabled": False}}
+    if provider == "deepseek":
+        return {"thinking": {"type": "disabled"}}
     if provider == "openai" and model.startswith(_OPENAI_REASONING_PREFIXES):
         return {"reasoning_effort": "none"}
     return None
@@ -103,9 +122,14 @@ def no_reasoning_body(provider: str, model: str) -> dict | None:
 # Writers with a fixed reasoning setting (decided 09-27 after the SG F = 32
 # pilot: with reasoning, both keep all 32 details; without it DeepSeek drops
 # some). Any other writer runs with reasoning off (no_reasoning_body).
+# Grok 4.7 (third writer, 10-04) cannot turn reasoning off; it runs at low
+# effort, as GPT-6 does. DeepSeek keeps its OpenRouter id for records written
+# before the switch to DeepSeek's API.
 WRITER_REASONING = {
     "deepseek/deepseek-v4.1-flash": {"reasoning": {"enabled": True}},
+    "deepseek-flash": {"thinking": {"type": "enabled"}},
     "gpt-6-sol": {"reasoning_effort": "low"},
+    "x-ai/grok-4.7": {"reasoning": {"effort": "low"}},
 }
 
 
@@ -117,25 +141,37 @@ def writer_extra_body(provider: str, model: str) -> dict | None:
 
 
 # The decoder (REVISION_PLAN_ARR_OCT.md §1): one model for every task and
-# configuration, chosen at decode time (phase4a --decoder-model).
-DECODER_PROVIDER = "openrouter"
-DECODER_MODEL = "deepseek/deepseek-v4.1-flash"
+# configuration, chosen at decode time (phase4a --decoder-model). GPT-6-sol
+# with reasoning off at temperature 0 since 10-05 (DeepSeek V4.1 Flash on
+# OpenRouter until then): with reasoning on, DeepSeek ignores temperature and
+# its LR citation extraction varied between calls, a missed citation shifting
+# every later keyrank. Rechecked on the LR v5 / SG v3 pilot texts.
+DECODER_PROVIDER = "openai"
+DECODER_MODEL = "gpt-6-sol"
 
 
 def decoder_extra_body(provider: str, model: str) -> dict | None:
     """Request body the decoder is sent: reasoning on through OpenRouter, sent
     explicitly although it is DeepSeek V4.1 Flash's default there (checked
-    09-29), so a change of default cannot switch it off. Elsewhere, the
-    provider default."""
+    09-29), so a change of default cannot switch it off; thinking on through
+    DeepSeek's API. Elsewhere, reasoning off (no_reasoning_body)."""
     if provider == "openrouter":
         return {"reasoning": {"enabled": True}}
-    return None
+    if provider == "deepseek":
+        return {"thinking": {"type": "enabled"}}
+    # The decoders send temperature 0, which an OpenAI reasoning model
+    # accepts only with reasoning off.
+    return no_reasoning_body(provider, model)
 
 
 def default_sampling_only(provider: str, model: str) -> bool:
     """Whether the writer takes no temperature/top_p: an OpenAI reasoning
-    model with reasoning on accepts only its default sampling."""
+    model with reasoning on accepts only its default sampling, and DeepSeek's
+    API in thinking mode ignores temperature and raises top_p to at least
+    0.95, so recording the defaults would misstate what ran."""
     body = writer_extra_body(provider, model) or {}
+    if provider == "deepseek":
+        return body.get("thinking", {}).get("type") == "enabled"
     return provider == "openai" and body.get("reasoning_effort", "none") != "none"
 
 
@@ -149,6 +185,7 @@ def provider_for_base_url(base_url: str | None) -> str:
     urls = {
         "openai": openai_url,
         "openrouter": OPENROUTER_BASE_URL,
+        "deepseek": DEEPSEEK_BASE_URL,
         "local": LOCAL_BASE_URL,
     }
     for provider, url in urls.items():
@@ -214,12 +251,14 @@ def make_litreview(
     decoder_client: openai.OpenAI | None = None,
     decoder_model: str = "gpt-4.1",
     decoder_extra_body: dict | None = None,
+    key: str = "default",
 ) -> LitReviewSystem:
     """Create a LitReviewSystem with corpus loaded.
 
     The synthesizer defaults to ``client``, and the citation extractor
     (decoder) to ``client`` with GPT-4.1. The defaults are the configuration
-    every existing result was generated with.
+    every existing result was generated with. ``key`` is the shared key;
+    records written with another one carry it in ``system_state``.
     """
     corpus = load_corpus(*litreview_references())
     return LitReviewSystem(
@@ -228,7 +267,7 @@ def make_litreview(
         corpus=corpus,
         model=decoder_model,
         encoder=BypassEncoder(),
-        key="default",
+        key=key,
         synth_client=synth_client or client,
         synth_model=synth_model,
         synth_temperature=synth_temperature,
@@ -296,6 +335,10 @@ def restore_system_state(system, state_dict: dict) -> None:
     (non-underscored) and are translated to the `_`-prefixed private
     attrs on the system objects.
     """
+    if "key" in state_dict:
+        # LitReview: the key a cell was encoded with. Records without one
+        # were encoded with the factory's "default".
+        system.key = state_dict["key"]
     if "question" in state_dict:
         system._question = state_dict["question"]
     if "premise" in state_dict:
