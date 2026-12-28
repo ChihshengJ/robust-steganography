@@ -5,7 +5,8 @@ every step, in Form B (stored bases), at F = 32.
 
     M  DeepSeek V4.1 Flash, the normal storyline task; writes the bases and the
        independent samples
-    G  GPT-6-sol, lists candidate facts for a base with each one's status
+    G  Claude Sonnet 5.6 (since 12-28; GPT-6-sol before), lists candidate
+       facts for a base with each one's status
     E  DeepSeek V4.1 Flash, applies the minimal edits
     D  GPT-6-sol (reasoning off, T0), "does this text state fact f?"
 
@@ -114,7 +115,13 @@ EXPORT_CELL = "detection/story_cap32_syn-deepseek-flash_gen-gpt-6-sol"
 EXPORT_NULL_CELL = "detection/story_cap32_syn-deepseek-flash-unedited_gen-gpt-6-sol"
 
 WRITER_PROVIDER, WRITER_MODEL = "deepseek", "deepseek-flash"
-G_PROVIDER, G_MODEL = "openai", "gpt-6-sol"
+# The fact lister: Claude Sonnet 5.6, chosen on 12-28 from seven models on the
+# eval2 bases (data/experiments/pilots/fact_lists): 102 of 120 stated and 113 of
+# 120 silent facts usable, against 82 and 110 for GPT-6-sol, the lister before.
+# Lists made before then (splits up to detect) come from GPT-6-sol; each new
+# record names its model.
+G_PROVIDER, G_MODEL = "openrouter", "anthropic/claude-sonnet-5.6"
+G_EXTRA_BODY = {"reasoning": {"effort": "low"}}
 JUDGE_PROVIDER, JUDGE_MODEL = "openrouter", "anthropic/claude-haiku-4.5"
 WRITER_MAX_TOKENS = 16000
 E_MAX_TOKENS = 32000  # thinking shares the cap, and more edits mean more thinking
@@ -359,14 +366,14 @@ def stage_facts(args) -> list[str]:
                 [{"role": "user", "content": prompt}],
                 max_tokens=WRITER_MAX_TOKENS,
                 response_format={"type": "json_object"},
-                extra_body=writer_extra_body(G_PROVIDER, G_MODEL),
+                extra_body=G_EXTRA_BODY,
             )
-            facts = json.loads(response).get("facts", [])
+            facts = json.loads(response.strip().removeprefix("```json").removesuffix("```")).get("facts", [])
             half = args.candidates // 2
             stated = [f for f in facts if f.get("status") == "stated"]
             silent = [f for f in facts if f.get("status") == "silent"]
             if len(stated) >= half and len(silent) >= half:
-                return {"facts": stated[:half] + silent[:half], "response": response}
+                return {"facts": stated[:half] + silent[:half], "model": G_MODEL, "response": response}
             log.warning("G listed %d stated, %d silent; reply: %s", len(stated), len(silent), response[:500])
         raise ValueError(f"no complete fact list in {G_ATTEMPTS} attempts")
 
@@ -633,7 +640,6 @@ def stage_export(args) -> list[str]:
     cell, so the Phase 2 detectors read them like any other configuration, and
     the unedited bases against the same samples as a control cell."""
     config = {
-        "generator_model": G_MODEL,
         "synth_model": WRITER_MODEL,
         "synth_base_url": DEEPSEEK_BASE_URL,
         "synth_temperature": None,
@@ -643,6 +649,7 @@ def stage_export(args) -> list[str]:
     for split, left_out in EXPORT_SOURCES:
         src = argparse.Namespace(dir=args.data_dir / split)
         bases, stego, control = load(src, "base"), load(src, "stego"), load(src, "control")
+        lister = {pid: rec.get("model", "gpt-6-sol") for pid, rec in load(src, "facts").items()}
         for pid in sorted(stego, key=int):
             if pid in left_out:
                 continue
@@ -658,7 +665,7 @@ def stage_export(args) -> list[str]:
                     "text_type": "stego",
                     "text": stego[pid]["text"],
                     "word_count": stego[pid]["words"],
-                    "metadata": {"config": config, "source_split": split},
+                    "metadata": {"config": {**config, "generator_model": lister[pid]}, "source_split": split},
                 }
             )
             normals.append(
@@ -677,7 +684,10 @@ def stage_export(args) -> list[str]:
                     **stegos[-1],
                     "text": bases[pid]["text"],
                     "word_count": bases[pid]["words"],
-                    "metadata": {"config": {**config, "synth_model": "deepseek-flash-unedited"}, "source_split": split},
+                    "metadata": {
+                        "config": {**config, "generator_model": lister[pid], "synth_model": "deepseek-flash-unedited"},
+                        "source_split": split,
+                    },
                 }
             )
     ids = [r["prompt_idx"] for r in stegos]
