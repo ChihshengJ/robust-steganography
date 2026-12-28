@@ -77,7 +77,7 @@ from experiments.phase2_metrics.phase2c_llm_judge import (
     _score as verdict_score,
 )
 from experiments.phase2_metrics.phase2f_quality_judge import MAX_TOKENS as QUALITY_MAX_TOKENS
-from experiments.utils.api import chat
+from experiments.utils.api import chat, chat_choice
 from experiments.utils.attackers import ATTACKER_MODEL, ATTACKER_PROVIDER
 from experiments.utils.io import append_jsonl, read_jsonl, stable_seed
 from experiments.utils.stegoanalysis_common import score_metrics
@@ -392,18 +392,29 @@ def stage_facts(args) -> list[str]:
 
 
 def _read_fact(client, text: str, fact: str) -> dict:
-    response = chat(
+    """D's answer, and the logprob of its answer token with the top five
+    alternatives: how sure D is, for decoders that retry the least sure reads.
+    Labels written before 12-28 have no logprobs."""
+    choice = chat_choice(
         client,
         DECODER_MODEL,
         [{"role": "user", "content": D_PROMPT.format(text=text, fact=fact)}],
         temperature=0,
         max_tokens=16,
+        logprobs=True,
+        top_logprobs=5,
         extra_body=decoder_extra_body(DECODER_PROVIDER, DECODER_MODEL),
     )
+    response = choice.message.content.strip()
     answer = re.match(r"\W*(yes|no)\b", response, re.IGNORECASE)
     if not answer:
         raise ValueError(f"unparsable answer: {response!r}")
-    return {"stated": answer.group(1).lower() == "yes"}
+    first = choice.logprobs.content[0] if choice.logprobs and choice.logprobs.content else None
+    return {
+        "stated": answer.group(1).lower() == "yes",
+        "logprob": first.logprob if first else None,
+        "top": [[t.token, t.logprob] for t in first.top_logprobs] if first else None,
+    }
 
 
 def stage_label(args) -> list[str]:

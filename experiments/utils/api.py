@@ -30,17 +30,16 @@ class CompletionFailed(RuntimeError):
     """Every attempt at a completion failed."""
 
 
-def chat(
+def chat_choice(
     client,
     model: str,
     messages: list[dict],
     retries: int = 8,
     base_delay: float = 2.0,
     **kwargs,
-) -> str:
-    """One chat completion's text, retried on transient errors and empty
-    completions (a rate limit waits for its reset, see retry_wait). Raises
-    ``CompletionFailed`` once every attempt has failed."""
+):
+    """The first choice of one chat completion, with its logprobs if asked for,
+    retried as ``chat`` retries."""
     if "max_tokens" in kwargs:
         kwargs |= token_limit(client, kwargs.pop("max_tokens"))
     last_error, last_exc = "no attempt made", None
@@ -58,8 +57,22 @@ def chat(
         if choice.finish_reason == "content_filter":
             # The provider refused this input; asking again cannot help.
             raise CompletionFailed(f"{model} filtered the request (content_filter)")
-        content = (choice.message.content or "").strip()
-        if content:
-            return content
+        if (choice.message.content or "").strip():
+            return choice
         last_error, last_exc = "empty completion", None
     raise CompletionFailed(f"{retries} attempts failed; last error: {last_error}")
+
+
+def chat(
+    client,
+    model: str,
+    messages: list[dict],
+    retries: int = 8,
+    base_delay: float = 2.0,
+    **kwargs,
+) -> str:
+    """One chat completion's text, retried on transient errors and empty
+    completions (a rate limit waits for its reset, see retry_wait). Raises
+    ``CompletionFailed`` once every attempt has failed."""
+    choice = chat_choice(client, model, messages, retries, base_delay, **kwargs)
+    return choice.message.content.strip()
