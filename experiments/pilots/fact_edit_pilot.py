@@ -3,11 +3,12 @@
 The first run in paper/PLAN_STATED_SILENT_SCHEME.md §4: a few stories through
 every step, in Form B (stored bases), at F = 32.
 
-    M  DeepSeek V4.1 Flash, the normal storyline task; writes the bases and the
-       independent samples
+    M  the writer (--writer: DeepSeek V4.1 Flash by default, GPT-6-sol or Grok
+       4.7), the normal storyline task; writes the bases and the independent
+       samples
     G  Claude Sonnet 5.6 (since 12-28; GPT-6-sol before), lists candidate
        facts for a base with each one's status
-    E  DeepSeek V4.1 Flash, applies the minimal edits
+    E  the same writer, applies the minimal edits
     D  GPT-6-sol (reasoning off, T0), "does this text state fact f?"
 
 The target bits are drawn directly, one per selected fact. The scheme's
@@ -114,7 +115,16 @@ EXPORT_CELL = "detection/story_cap32_syn-deepseek-flash_gen-gpt-6-sol"
 # M. A detector that separates these has learned how the set was built, not the edits.
 EXPORT_NULL_CELL = "detection/story_cap32_syn-deepseek-flash-unedited_gen-gpt-6-sol"
 
-WRITER_PROVIDER, WRITER_MODEL = "deepseek", "deepseek-flash"
+# M and E are the same model, one of the SG grid's three writers
+# (experiments/payload_grid.py WRITERS), chosen with --writer. DeepSeek is the
+# default and wrote every split before 12-28.
+WRITERS = {
+    "deepseek-flash": ("deepseek", "deepseek-flash"),
+    "gpt-6-sol": ("openai", "gpt-6-sol"),
+    "grok-4.7": ("openrouter", "x-ai/grok-4.7"),
+}
+DEFAULT_WRITER = "deepseek-flash"
+WRITER_PROVIDER, WRITER_MODEL = WRITERS[DEFAULT_WRITER]
 # The fact lister: Claude Sonnet 5.6, chosen on 12-28 from seven models on the
 # eval2 bases (data/experiments/pilots/fact_lists): 102 of 120 stated and 113 of
 # 120 silent facts usable, against 82 and 110 for GPT-6-sol, the lister before.
@@ -311,8 +321,9 @@ def sentences(text: str) -> list[str]:
     return [part for s in merged for part in re.split(r"(?<=[.!?]”)\s+(?=[A-Z])", s)]
 
 
-def write_normal(client, pid: str, premise: str, words: int, tolerance: float) -> dict:
+def write_normal(client, writer: tuple[str, str], pid: str, premise: str, words: int, tolerance: float) -> dict:
     """M on the normal storyline task, retried toward ``words``."""
+    provider, model = writer
     job = {
         "id": pid,
         "system": "story",
@@ -323,11 +334,11 @@ def write_normal(client, pid: str, premise: str, words: int, tolerance: float) -
         "target_words": words,
         "paired_stego_id": None,
         "writer": {
-            "provider": WRITER_PROVIDER,
-            "model": WRITER_MODEL,
+            "provider": provider,
+            "model": model,
             "temperature": None,
             "top_p": None,
-            "extra_body": writer_extra_body(WRITER_PROVIDER, WRITER_MODEL),
+            "extra_body": writer_extra_body(provider, model),
             "max_tokens": WRITER_MAX_TOKENS,
         },
     }
@@ -347,8 +358,8 @@ def write_normal(client, pid: str, premise: str, words: int, tolerance: float) -
 
 def stage_base(args) -> list[str]:
     premises = {p["id"]: p["premise"] for p in json.loads(PREMISES.read_text())["prompts"]}
-    client = metered(args, "M", WRITER_PROVIDER)
-    jobs = {str(i): (client, str(i), premises[i], args.words, args.length_tolerance) for i in args.premises}
+    client = metered(args, "M", args.writer[0])
+    jobs = {str(i): (client, args.writer, str(i), premises[i], args.words, args.length_tolerance) for i in args.premises}
     return run_jobs(args, "base", jobs, write_normal)
 
 
@@ -464,7 +475,8 @@ def _bullets(facts: list[dict]) -> str:
 
 
 def stage_edit(args) -> list[str]:
-    client = metered(args, "E", WRITER_PROVIDER)
+    client = metered(args, "E", args.writer[0])
+    provider, model = args.writer
     bases = load(args, "base")
 
     def worker(pid: str, facts: list[dict]) -> dict:
@@ -475,10 +487,10 @@ def stage_edit(args) -> list[str]:
         for _ in range(E_ATTEMPTS):
             text = chat(
                 client,
-                WRITER_MODEL,
+                model,
                 [{"role": "user", "content": prompt}],
                 max_tokens=E_MAX_TOKENS,
-                extra_body=writer_extra_body(WRITER_PROVIDER, WRITER_MODEL),
+                extra_body=writer_extra_body(provider, model),
             )
             if not cut_off(text, bases[pid]["words"]):
                 return {"text": text, "words": count_words(text)}
@@ -500,10 +512,10 @@ def stage_attack(args) -> list[str]:
 
 
 def stage_control(args) -> list[str]:
-    client = metered(args, "M", WRITER_PROVIDER)
+    client = metered(args, "M", args.writer[0])
     bases = load(args, "base")
     jobs = {
-        pid: (client, pid, bases[pid]["premise"], rec["words"], args.length_tolerance)
+        pid: (client, args.writer, pid, bases[pid]["premise"], rec["words"], args.length_tolerance)
         for pid, rec in load(args, "stego").items()
     }
     return run_jobs(args, "control", jobs, write_normal)
@@ -638,7 +650,11 @@ def stage_single(args) -> list[str]:
 def stage_export(args) -> list[str]:
     """Write the stegotexts and their independent samples as a Phase 1 detection
     cell, so the Phase 2 detectors read them like any other configuration, and
-    the unedited bases against the same samples as a control cell."""
+    the unedited bases against the same samples as a control cell. Only for
+    the DeepSeek splits it was written for (EXPORT_SOURCES)."""
+    if args.writer != WRITERS[DEFAULT_WRITER]:
+        log.error("export covers the DeepSeek splits only (EXPORT_SOURCES)")
+        return ["export"]
     config = {
         "synth_model": WRITER_MODEL,
         "synth_base_url": DEEPSEEK_BASE_URL,
@@ -1028,7 +1044,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("stage", choices=[*STAGES, "all"])
     parser.add_argument("--split", choices=SPLITS, required=True)
-    parser.add_argument("--data-dir", type=Path, default=Path("data/experiments/pilots/fact_edit"))
+    parser.add_argument("--writer", choices=WRITERS, default=DEFAULT_WRITER, help="M and E")
+    parser.add_argument(
+        "--data-dir", type=Path, help="default: data/experiments/pilots/fact_edit, plus _<writer> for other writers"
+    )
     parser.add_argument("--F", type=int, default=32)
     parser.add_argument("--candidates", type=int, default=48, help="Facts G lists per base.")
     parser.add_argument("--words", type=int, default=500, help="Requested length of a base.")
@@ -1036,6 +1055,10 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
 
+    if args.data_dir is None:
+        suffix = "" if args.writer == DEFAULT_WRITER else f"_{args.writer}"
+        args.data_dir = Path(f"data/experiments/pilots/fact_edit{suffix}")
+    args.writer = WRITERS[args.writer]
     args.premises = SPLITS[args.split]
     args.dir = args.data_dir / args.split
     args.dir.mkdir(parents=True, exist_ok=True)
