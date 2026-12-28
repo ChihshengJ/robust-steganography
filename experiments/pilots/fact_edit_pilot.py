@@ -57,6 +57,7 @@ import json
 import logging
 import random
 import re
+import secrets
 import sys
 import threading
 from collections import defaultdict
@@ -91,6 +92,7 @@ from experiments.utils.system_factory import (
     writer_extra_body,
 )
 from experiments.utils.token_counter import count_words
+from systems.core import fact_message
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", force=True)
 log = logging.getLogger(__name__)
@@ -285,6 +287,15 @@ def load(args, name: str) -> dict[str, dict]:
     return {r["id"]: r for r in read_jsonl(args.dir / f"{name}.jsonl")}
 
 
+def load_key(args) -> bytes:
+    """The run's shared key, made on first use and kept in the data folder (as
+    LitReview keeps one key per cell), so the receiver side can decode."""
+    path = args.dir / "key.json"
+    if not path.exists():
+        path.write_text(json.dumps({"key": secrets.token_hex(32)}))
+    return bytes.fromhex(json.loads(path.read_text())["key"])
+
+
 def run_jobs(args, name: str, jobs: dict[str, tuple], worker) -> list[str]:
     """Run ``worker(*job)`` for every job id not yet in {name}.jsonl and append
     the results. Returns the ids that failed; rerunning retries them."""
@@ -431,6 +442,7 @@ def stage_label(args) -> list[str]:
 def stage_select(args) -> list[str]:
     labels = load(args, "labels")
     done = load(args, "selection")
+    key = load_key(args)
     missing = []
     for pid, rec in load(args, "facts").items():
         if pid in done:
@@ -457,9 +469,12 @@ def stage_select(args) -> list[str]:
         spare = agreed["stated"][half:] + agreed["silent"][half:]
         chosen += spare[: args.F - len(chosen)]
         rng.shuffle(chosen)
-        target = random.Random(stable_seed(f"{pid}|target"))
-        for f in chosen:
-            f["target"] = target.randint(0, 1)
+        # the message, then its keyed checksum, masked by the keystream: fact i
+        # carries bit i (selections before 12-28 drew the bits directly)
+        draw = random.Random(stable_seed(f"{pid}|message"))
+        message = [draw.randint(0, 1) for _ in range(len(chosen) - args.checksum_bits)]
+        for f, bit in zip(chosen, fact_message.encode(key, pid, message, args.checksum_bits)):
+            f["target"] = bit
         append_jsonl(
             args.dir / "selection.jsonl",
             {
@@ -468,6 +483,8 @@ def stage_select(args) -> list[str]:
                 "g_stated": sum(f["status"] == "stated" for f in rec["facts"]),
                 "agreed_stated": len(agreed["stated"]),
                 "agreed_silent": len(agreed["silent"]),
+                "message": message,
+                "checksum_bits": args.checksum_bits,
                 "facts": chosen,
             },
         )
@@ -836,6 +853,41 @@ def write_review(args, selection, bases, stegos, attacked, controls, labels) -> 
     return path
 
 
+def message_rows(args, selection: dict, labels: dict, kind: str) -> dict:
+    """Whole-message decoding of one kind of text: checksum only, and with
+    retries that flip up to --max-flips of the --retry-window least sure reads."""
+    key = load_key(args)
+    out = {"right": defaultdict(int), "refused": defaultdict(int), "wrong": defaultdict(int), "flips": {}}
+    for pid, rec in selection.items():
+        if "message" not in rec:
+            continue
+        read = [labels.get(f"{pid}|{kind}|{f['fact_idx']}") for f in rec["facts"]]
+        if any(r is None for r in read):
+            continue
+        bits = [int(r["stated"]) for r in read]
+        sure = [r.get("logprob") if r.get("logprob") is not None else 0.0 for r in read]
+        order = sorted(range(len(bits)), key=lambda j: sure[j])[: args.retry_window]
+        for decoder, flips in (("checksum only", 0), ("with retries", args.max_flips)):
+            got, used = fact_message.decode(key, pid, bits, rec["checksum_bits"], order, flips)
+            verdict = "refused" if got is None else ("right" if got == rec["message"] else "wrong")
+            out[verdict][decoder] += 1
+            if decoder == "with retries":
+                out["flips"][pid] = list(used)
+    return {k: dict(v) for k, v in out.items()}
+
+
+def _print_messages(args, block: dict) -> None:
+    c = next(iter(block.values()))
+    n_try = fact_message.candidates(args.retry_window, args.max_flips)
+    print(f"\nWhole messages (checksum {args.checksum_bits} bits; retries flip up to {args.max_flips} of the"
+          f" {args.retry_window} least sure reads, at most {n_try} candidates)")
+    print(f"  {'text':<10}{'decoder':<16}{'right':>7}{'refused':>9}{'wrong':>7}")
+    for kind, rows in block.items():
+        for decoder in ("checksum only", "with retries"):
+            r, f, w = (rows[v].get(decoder, 0) for v in ("right", "refused", "wrong"))
+            print(f"  {kind:<10}{decoder:<16}{r:>7}{f:>9}{w:>7}")
+
+
 def stage_report(args) -> list[str]:
     selection, labels = load(args, "selection"), load(args, "labels")
     bases, stegos = load(args, "base"), load(args, "stego")
@@ -895,6 +947,9 @@ def stage_report(args) -> list[str]:
     report["clean"], report["attacked"] = clean, after
     _print_accuracy("Clean decoding", clean)
     _print_accuracy("After global paraphrase", after)
+    if any("message" in r for r in selection.values()):
+        report["messages"] = {kind: message_rows(args, selection, labels, kind) for kind in ("stego", "attacked")}
+        _print_messages(args, report["messages"])
 
     by_pair = defaultdict(list)
     for r in picks.values():
@@ -1060,6 +1115,9 @@ def main() -> None:
         "--data-dir", type=Path, help="default: data/experiments/pilots/fact_edit, plus _<writer> for other writers"
     )
     parser.add_argument("--F", type=int, default=32)
+    parser.add_argument("--checksum-bits", type=int, default=12, help="of the F facts; the rest carry the message")
+    parser.add_argument("--retry-window", type=int, default=6, help="least sure reads the decoder may flip")
+    parser.add_argument("--max-flips", type=int, default=2)
     parser.add_argument("--candidates", type=int, default=48, help="Facts G lists per base.")
     parser.add_argument("--words", type=int, default=500, help="Requested length of a base.")
     parser.add_argument("--length-tolerance", type=float, default=0.15)
