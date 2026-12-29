@@ -128,6 +128,17 @@ WRITERS = {
     "grok-4.7": ("openrouter", "x-ai/grok-4.7"),
 }
 DEFAULT_WRITER = "deepseek-flash"
+# The snapshot behind a writer's API name, where the name alone does not fix it.
+# DeepSeek's native `deepseek-flash` moved from V4.1 Flash 1017 to 1214 about
+# 12-14/15 (DeepSeek's API change log), so DeepSeek stories written before then
+# are 1017. Update this when a provider moves a name; records keep what was true.
+WRITER_SNAPSHOTS = {"deepseek-flash": "DeepSeek-V4.1-Flash-1214"}
+
+
+def writer_stamp(model: str) -> dict:
+    """Which model wrote a text, and when."""
+    today = datetime.now(timezone.utc).date().isoformat()
+    return {"model": model, "snapshot": WRITER_SNAPSHOTS.get(model, model), "date": today}
 WRITER_PROVIDER, WRITER_MODEL = WRITERS[DEFAULT_WRITER]
 # The fact lister: Claude Sonnet 5.6, chosen on 12-28 from seven models on the
 # eval2 bases (data/experiments/pilots/fact_lists): 102 of 120 stated and 113 of
@@ -364,6 +375,7 @@ def write_normal(client, writer: tuple[str, str], pid: str, premise: str, words:
         "text": record["text"],
         "words": count_words(record["text"]),
         "attempts": record["metadata"]["attempts"],
+        "writer": writer_stamp(model),
     }
 
 
@@ -528,7 +540,7 @@ def stage_edit(args) -> list[str]:
                 extra_body=writer_extra_body(provider, model),
             )
             if not cut_off(text, bases[pid]["words"]):
-                return {"text": text, "words": count_words(text)}
+                return {"text": text, "words": count_words(text), "editor": writer_stamp(model)}
             log.warning("premise %s: E's output looks cut off (%d words)", pid, count_words(text))
         raise ValueError(f"E's output was cut off in {E_ATTEMPTS} attempts")
 
