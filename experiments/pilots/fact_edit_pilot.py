@@ -105,6 +105,8 @@ SPLITS = {
     "single": (*range(10, 20), *range(22, 42)),
     # The rest of the trained-monitor set: the single split's failed premises, then new ones.
     "detect": (10, 19, 35, 41, *range(42, 107)),
+    # The main experiment (decided 12-29): every detection premise, for each writer.
+    "main": tuple(range(120)),
 }
 
 # Where the trained-monitor set comes from, as (split, premises left out), and the
