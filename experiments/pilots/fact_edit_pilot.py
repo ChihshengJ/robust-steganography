@@ -198,6 +198,9 @@ Another telling of this storyline also mentions:
 It leaves out:
 {remove}
 
+It still mentions, as this telling does:
+{keep}
+
 Write that telling. Each addition joins an existing sentence, in the author's own words and rhythm. Later mentions adjust to what is left out. Everything else stays word for word. Output only the storyline."""
 
 CONTINUITY_PROMPT = """Original storyline:
@@ -511,7 +514,9 @@ def stage_edit(args) -> list[str]:
         def group(status: str, target: int) -> str:
             return _bullets([f for f in facts if f["base_status"] == status and f["target"] == target])
 
-        prompt = E_PROMPT.format(story=bases[pid]["text"], add=group("silent", 1), remove=group("stated", 0))
+        prompt = E_PROMPT.format(
+            story=bases[pid]["text"], add=group("silent", 1), remove=group("stated", 0), keep=group("stated", 1)
+        )
         for _ in range(E_ATTEMPTS):
             text = chat(
                 client,
