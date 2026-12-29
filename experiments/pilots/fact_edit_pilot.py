@@ -80,12 +80,14 @@ from experiments.phase2_metrics.phase2c_llm_judge import (
 from experiments.phase2_metrics.phase2f_quality_judge import MAX_TOKENS as QUALITY_MAX_TOKENS
 from experiments.utils.api import chat, chat_choice
 from experiments.utils.attackers import ATTACKER_MODEL, ATTACKER_PROVIDER
-from experiments.utils.io import append_jsonl, read_jsonl, stable_seed
+from experiments.utils.configs import config_tag
+from experiments.utils.io import append_jsonl, model_slug, read_jsonl, stable_seed
 from experiments.utils.stegoanalysis_common import score_metrics
 from experiments.utils.stegoanalysis_common import write_jsonl as write_records
 from experiments.utils.system_factory import (
     DEEPSEEK_BASE_URL,
     DECODER_MODEL,
+    OPENROUTER_BASE_URL,
     DECODER_PROVIDER,
     decoder_extra_body,
     make_client,
@@ -118,6 +120,11 @@ EXPORT_CELL = "detection/story_cap32_syn-deepseek-flash_gen-gpt-6-sol"
 # The control: the same normal stories against the unedited bases, both written by
 # M. A detector that separates these has learned how the set was built, not the edits.
 EXPORT_NULL_CELL = "detection/story_cap32_syn-deepseek-flash-unedited_gen-gpt-6-sol"
+# The main experiment's cells, one pair per writer, named as phase1_generate
+# names SG's (story_cap{F}_syn-<writer>_gen-<lister>), under their own root so
+# the detectors never pool them with SG's.
+EXPORT_MAIN_ROOT = Path("data/experiments/pilots/fact_edit_main")
+WRITER_BASE_URLS = {"openai": None, "deepseek": DEEPSEEK_BASE_URL, "openrouter": OPENROUTER_BASE_URL}
 
 # M and E are the same model, one of the SG grid's three writers
 # (experiments/payload_grid.py WRITERS), chosen with --writer. DeepSeek is the
@@ -697,19 +704,29 @@ def stage_single(args) -> list[str]:
 def stage_export(args) -> list[str]:
     """Write the stegotexts and their independent samples as a Phase 1 detection
     cell, so the Phase 2 detectors read them like any other configuration, and
-    the unedited bases against the same samples as a control cell. Only for
-    the DeepSeek splits it was written for (EXPORT_SOURCES)."""
-    if args.writer != WRITERS[DEFAULT_WRITER]:
-        log.error("export covers the DeepSeek splits only (EXPORT_SOURCES)")
+    the unedited bases against the same samples as a control cell.
+
+    The main split exports itself for its writer (EXPORT_MAIN_ROOT); any other
+    split exports the DeepSeek pilot set it was written for (EXPORT_SOURCES)."""
+    provider, model = args.writer
+    if args.split == "main":
+        sources, root = (("main", ()),), EXPORT_MAIN_ROOT
+        tag = config_tag("story", {"synth_model": model, "generator_model": G_MODEL})
+        null_tag = config_tag("story", {"synth_model": f"{model_slug(model)}-unedited", "generator_model": G_MODEL})
+        cells = (f"detection/story_cap{args.F}_{tag}", f"detection/story_cap{args.F}_{null_tag}")
+    elif args.writer == WRITERS[DEFAULT_WRITER]:
+        sources, root, cells = EXPORT_SOURCES, EXPORT_ROOT, (EXPORT_CELL, EXPORT_NULL_CELL)
+    else:
+        log.error("only the main split exports writers other than DeepSeek")
         return ["export"]
     config = {
-        "synth_model": WRITER_MODEL,
-        "synth_base_url": DEEPSEEK_BASE_URL,
+        "synth_model": model,
+        "synth_base_url": WRITER_BASE_URLS[provider],
         "synth_temperature": None,
         "synth_top_p": None,
     }
     stegos, normals, unedited, dropped = [], [], [], []
-    for split, left_out in EXPORT_SOURCES:
+    for split, left_out in sources:
         src = argparse.Namespace(dir=args.data_dir / split)
         bases, stego, control = load(src, "base"), load(src, "stego"), load(src, "control")
         lister = {pid: rec.get("model", "gpt-6-sol") for pid, rec in load(src, "facts").items()}
@@ -748,7 +765,11 @@ def stage_export(args) -> list[str]:
                     "text": bases[pid]["text"],
                     "word_count": bases[pid]["words"],
                     "metadata": {
-                        "config": {**config, "generator_model": lister[pid], "synth_model": "deepseek-flash-unedited"},
+                        "config": {
+                            **config,
+                            "generator_model": lister[pid],
+                            "synth_model": f"{model_slug(model)}-unedited",
+                        },
                         "source_split": split,
                     },
                 }
@@ -757,12 +778,12 @@ def stage_export(args) -> list[str]:
     if len(ids) != len(set(ids)):
         log.error("a premise appears in more than one source")
         return ["export"]
-    for cell, first_class in ((EXPORT_CELL, stegos), (EXPORT_NULL_CELL, unedited)):
-        out = EXPORT_ROOT / "phase1_texts" / cell
+    for cell, first_class in zip(cells, (stegos, unedited)):
+        out = root / "phase1_texts" / cell
         out.mkdir(parents=True, exist_ok=True)
         write_records(out / "story_stego.jsonl", first_class)
         write_records(out / "story_normal.jsonl", normals)
-    log.info("exported %d pairs under %s; dropped: %s", len(stegos), EXPORT_ROOT, dropped or "none")
+    log.info("exported %d pairs under %s; dropped: %s", len(stegos), root, dropped or "none")
     return []
 
 
